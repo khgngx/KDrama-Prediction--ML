@@ -63,7 +63,7 @@
 * Auto-generated Swagger (`/docs`) and ReDoc (`/redoc`) OpenAPI documentation.
 * Clean layered backend (`routes`, `services`, `core`, `schemas`).
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ### Built With
 
@@ -74,7 +74,7 @@
 * [![scikit-learn][Sklearn-shield]][Sklearn-url]
 * [![PostgreSQL][Postgres-shield]][Postgres-url]
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ### Project Structure
 
@@ -94,7 +94,7 @@
 └── README.md
 ```
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Getting Started
 
@@ -150,7 +150,7 @@ npm run dev
 
 Frontend runs at `http://localhost:3000` and calls the backend at `http://localhost:8000`.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Usage
 
@@ -197,7 +197,7 @@ Example response:
 
 > **Note:** `tfidf_tag.pkl` was trained with a custom `my_tokenizer` function; `app/core/ml.py` registers it before unpickling.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Roadmap
 
@@ -208,7 +208,7 @@ Example response:
 
 See the [open issues](https://github.com/khgngx/KDrama-Prediction--ML/issues) for a full list of proposed features and known issues.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Contributing
 
@@ -221,13 +221,13 @@ Contributions are welcome!
 5. Open a Pull Request
 
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## License
 
 No explicit license file is currently included in this repository. Contact the author for usage permissions.
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Contact
 
@@ -235,7 +235,7 @@ Nguyen Van Khang - [@khgngx](https://github.com/khgngx)
 
 Project Link: [https://github.com/khgngx/KDrama-Prediction--ML](https://github.com/khgngx/KDrama-Prediction--ML)
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Collaborators
 
@@ -243,7 +243,7 @@ Project Link: [https://github.com/khgngx/KDrama-Prediction--ML](https://github.c
   <a href="https://github.com/khgngx"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/khgngx-dark.png"><img src=".github/assets/khgngx-light.png" width="140" alt="Khang (@khgngx)"></picture></a>&nbsp;&nbsp;&nbsp;<a href="https://antigravity.google/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/anti-dark.png"><img src=".github/assets/anti-light.png" width="140" alt="Anti (Antigravity)"></picture></a>&nbsp;&nbsp;&nbsp;<a href="https://claude.ai/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/claude-dark.png"><img src=".github/assets/claude-light.png" width="140" alt="Claude (Claude Code)"></picture></a>
 </p>
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 ## Acknowledgments
 
@@ -252,7 +252,7 @@ Project Link: [https://github.com/khgngx/KDrama-Prediction--ML](https://github.c
 * [shadcn/ui](https://ui.shadcn.com/)
 * [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+<p align="right"><a href="#readme-top"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/top-dark.svg"><img src=".github/assets/top-light.svg" width="26" height="26" alt="Back to top"></picture></a></p>
 
 [forks-shield]: https://img.shields.io/github/forks/khgngx/KDrama-Prediction--ML.svg?style=for-the-badge
 [forks-url]: https://github.com/khgngx/KDrama-Prediction--ML/network/members
