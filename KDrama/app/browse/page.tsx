@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useState, useMemo } from "react"
 import Image from "next/image"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -8,10 +8,10 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Footer } from "@/components/footer"
+import { DramaCard } from "@/components/drama-card"
 import { DramaCarousel } from "@/components/drama-carousel"
-import { Search, Play, Star, X, Heart, MessageCircle, Send } from "lucide-react"
+import { Search, Play, Star, X, Heart, MessageCircle, User } from "lucide-react"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { useAuth } from "@/contexts/auth-context"
 import { Drama } from "@/components/types/drama"
 
@@ -33,14 +33,14 @@ interface Review {
   date: string
   rating: number
 }
-const userReviews = [
+const userReviews: Review[] = [
   {
     id: 1,
     username: "DramaFan2024",
     avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=50&h=50&fit=crop",
     comment: "Best K-drama I have ever watched! The chemistry between the leads is amazing.",
     date: "January 15, 2024",
-    rating: 8
+    rating: 4.5
   },
   {
     id: 2,
@@ -48,15 +48,15 @@ const userReviews = [
     avatar: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=50&h=50&fit=crop",
     comment: "A perfect blend of romance, comedy, and political intrigue. Highly recommend!",
     date: "January 10, 2024",
-    rating: 9
+    rating: 5
   },
   {
     id: 3,
     username: "KoreanDrama",
     avatar: "https://images.unsplash.com/photo-1599566150163-29194dcabd36?w=50&h=50&fit=crop",
     comment: "This drama made me laugh and cry. The supporting cast is also fantastic.",
-    date: "January 5, 2024", 
-    rating: 7.8
+    date: "January 5, 2024",
+    rating: 4
   },
 ]
 
@@ -91,7 +91,7 @@ const topRatedDramas = allDramas.filter(d => d.rating >= 8.5)
 const romanceDramas = allDramas.filter(d => d.genre === "Romance" || d.genre === "Melodrama")
 const thrillerDramas = allDramas.filter(d => d.genre === "Action" || d.genre === "Fantasy")
 
-const genres = ["All Genres", "Romance", "Thriller", "Melodrama", "Fantasy", "Historical", "Comedy", "Action", "Mystery"]
+const genres = ["All Genres", "Drama", "Romance", "Thriller", "Melodrama", "Fantasy", "Historical", "Comedy", "Action", "Mystery"]
 const years = ["All Years", "2024", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016", "2015"]
 const sortOptions = ["Highest Rated", "Latest", "Most Popular", "Alphabetical"]
 
@@ -125,10 +125,48 @@ export default function BrowsePage() {
   const [hoverRating, setHoverRating] = useState(0)
   const [userReviewsList, setUserReviewsList] = useState<Record<number, Review[]>>({})
   
-  // Similar dramas carousel ref
-  const similarDramasRef = useRef<HTMLDivElement>(null)
-  
   const { user, toggleLikeDrama, isLiked } = useAuth()
+
+  const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    selectedGenre !== "All Genres" ||
+    selectedYear !== "All Years"
+
+  const filteredDramas = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase()
+    const matches = allDramas.filter((drama) => {
+      if (selectedGenre !== "All Genres" && drama.genre !== selectedGenre) {
+        return false
+      }
+      if (selectedYear !== "All Years" && drama.year.toString() !== selectedYear) {
+        return false
+      }
+      if (query) {
+        const inTitle = drama.title.toLowerCase().includes(query)
+        const inDirector = drama.director.toLowerCase().includes(query)
+        const inGenre = drama.genre.toLowerCase().includes(query)
+        const inCast = drama.cast.some((member) => member.name.toLowerCase().includes(query))
+        if (!inTitle && !inDirector && !inGenre && !inCast) {
+          return false
+        }
+      }
+      return true
+    })
+
+    return [...matches].sort((a, b) => {
+      switch (selectedSort) {
+        case "Latest":
+          return b.year - a.year
+        case "Most Popular":
+          return b.likes - a.likes
+        case "Alphabetical":
+          return a.title.localeCompare(b.title)
+        case "Highest Rated":
+        default:
+          return b.rating - a.rating
+      }
+    })
+  }, [searchQuery, selectedGenre, selectedYear, selectedSort])
 
   const handleDramaClick = (drama: Drama) => {
     setSelectedDrama(drama)
@@ -138,16 +176,6 @@ export default function BrowsePage() {
   const handleLike = () => {
     if (selectedDrama && user) {
       toggleLikeDrama(selectedDrama.id)
-    }
-  }
-
-  const scrollSimilarDramas = (direction: 'left' | 'right') => {
-    if (similarDramasRef.current) {
-      const scrollAmount = 200
-      similarDramasRef.current.scrollBy({
-        left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth'
-      })
     }
   }
 
@@ -241,56 +269,96 @@ export default function BrowsePage() {
         </Card>
       </div>
 
-      {/* Featured Drama */}
-      <div className="container mx-auto px-6 pb-8">
-        <Card 
-          className="group relative overflow-hidden rounded-2xl border-border bg-card cursor-pointer"
-          onClick={() => handleDramaClick(featuredDrama)}
-        >
-          <div className="relative aspect-[21/9] w-full">
-            <Image
-              src={featuredDrama.imageUrl}
-              alt={featuredDrama.title}
-              fill
-              className="object-cover transition-all duration-500 group-hover:scale-105 group-hover:brightness-75"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent" />
-            
-            <div className="absolute bottom-0 left-0 p-8 md:p-12">
-              <span className="inline-block rounded bg-primary px-3 py-1 text-xs font-semibold uppercase text-primary-foreground">
-                Featured
-              </span>
-              <h2 className="mt-4 text-3xl font-bold text-white md:text-4xl">
-                {featuredDrama.title}
-              </h2>
-              <p className="mt-3 max-w-lg text-gray-300 line-clamp-2">
-                {featuredDrama.description}
-              </p>
-              <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-gray-300">
-                <div className="flex items-center gap-1">
-                  <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />
-                  <span className="font-semibold text-yellow-500">{featuredDrama.rating}</span>
-                </div>
-                <span>{featuredDrama.year}</span>
-                <span>{featuredDrama.episodes} Episodes</span>
-                <span>{featuredDrama.genre}</span>
-              </div>
-              <Button className="mt-6 bg-primary hover:bg-primary/90">
-                <Play className="mr-2 h-4 w-4" />
-                View Details
-              </Button>
-            </div>
+      {hasActiveFilters ? (
+        <div className="container mx-auto px-6 pb-12">
+          <div className="mb-6 flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              Showing <span className="font-semibold text-foreground">{filteredDramas.length}</span>{" "}
+              drama{filteredDramas.length !== 1 ? "s" : ""}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setSearchQuery("")
+                setSelectedGenre("All Genres")
+                setSelectedYear("All Years")
+                setSelectedSort("Highest Rated")
+              }}
+            >
+              Clear filters
+            </Button>
           </div>
-        </Card>
-      </div>
+          {filteredDramas.length === 0 ? (
+            <Card className="bg-card border-border">
+              <CardContent className="py-16 text-center text-muted-foreground">
+                No dramas match your current search and filter criteria.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              {filteredDramas.map((drama) => (
+                <div key={drama.id} onClick={() => handleDramaClick(drama)}>
+                  <DramaCard {...drama} />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
+          {/* Featured Drama */}
+          <div className="container mx-auto px-6 pb-8">
+            <Card
+              className="group relative overflow-hidden rounded-2xl border-border bg-card cursor-pointer"
+              onClick={() => handleDramaClick(featuredDrama)}
+            >
+              <div className="relative aspect-[21/9] w-full">
+                <Image
+                  src={featuredDrama.imageUrl}
+                  alt={featuredDrama.title}
+                  fill
+                  className="object-cover transition-all duration-500 group-hover:scale-105 group-hover:brightness-75"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent" />
 
-      {/* Drama Carousels */}
-      <div className="container mx-auto space-y-10 px-6 pb-12">
-        <DramaCarousel title="Trending Now" dramas={trendingDramas} onDramaClick={handleDramaClick} />
-        <DramaCarousel title="Top Rated" dramas={topRatedDramas} onDramaClick={handleDramaClick} />
-        <DramaCarousel title="Romance" dramas={romanceDramas} onDramaClick={handleDramaClick} />
-        <DramaCarousel title="Thriller & Mystery" dramas={thrillerDramas} onDramaClick={handleDramaClick} />
-      </div>
+                <div className="absolute bottom-0 left-0 p-8 md:p-12">
+                  <span className="inline-block rounded bg-primary px-3 py-1 text-xs font-semibold uppercase text-primary-foreground">
+                    Featured
+                  </span>
+                  <h2 className="mt-4 text-3xl font-bold text-white md:text-4xl">
+                    {featuredDrama.title}
+                  </h2>
+                  <p className="mt-3 max-w-lg text-gray-300 line-clamp-2">
+                    {featuredDrama.description}
+                  </p>
+                  <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-gray-300">
+                    <div className="flex items-center gap-1">
+                      <Star className="h-4 w-4 fill-yellow-500 text-yellow-500" />
+                      <span className="font-semibold text-yellow-500">{featuredDrama.rating}</span>
+                    </div>
+                    <span>{featuredDrama.year}</span>
+                    <span>{featuredDrama.episodes} Episodes</span>
+                    <span>{featuredDrama.genre}</span>
+                  </div>
+                  <Button className="mt-6 bg-primary hover:bg-primary/90">
+                    <Play className="mr-2 h-4 w-4" />
+                    View Details
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          {/* Drama Carousels */}
+          <div className="container mx-auto space-y-10 px-6 pb-12">
+            <DramaCarousel title="Trending Now" dramas={trendingDramas} onDramaClick={handleDramaClick} />
+            <DramaCarousel title="Top Rated" dramas={topRatedDramas} onDramaClick={handleDramaClick} />
+            <DramaCarousel title="Romance" dramas={romanceDramas} onDramaClick={handleDramaClick} />
+            <DramaCarousel title="Thriller & Mystery" dramas={thrillerDramas} onDramaClick={handleDramaClick} />
+          </div>
+        </>
+      )}
 
     {/* Drama Detail Dialog - THAY THẾ TỪ DÒNG 318 ĐẾN 461 */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -427,7 +495,14 @@ export default function BrowsePage() {
                           <div className="flex items-center gap-2 mb-3">
                             <div className="flex gap-1">
                               {[1, 2, 3, 4, 5].map((star) => (
-                                <button key={star} type="button" onClick={() => setUserRating(star)} className="transition-transform hover:scale-110">
+                                <button
+                                  key={star}
+                                  type="button"
+                                  onClick={() => setUserRating(star)}
+                                  onMouseEnter={() => setHoverRating(star)}
+                                  onMouseLeave={() => setHoverRating(0)}
+                                  className="transition-transform hover:scale-110"
+                                >
                                   <Star className={`h-6 w-6 ${(hoverRating || userRating) >= star ? "fill-yellow-500 text-yellow-500" : "text-muted-foreground"}`} />
                                 </button>
                               ))}
@@ -454,8 +529,12 @@ export default function BrowsePage() {
                       <div className="space-y-4">
                         {getReviewsForDrama(selectedDrama.id).map((review) => (
                           <div key={review.id} className="flex gap-3 p-3 rounded-lg bg-muted/30">
-                            <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-full bg-muted">
-                              <Image src={review.avatar || ""} alt={review.username} width={40} height={40} className="h-full w-full object-cover" />
+                            <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-full bg-muted flex items-center justify-center">
+                              {review.avatar ? (
+                                <Image src={review.avatar} alt={review.username} width={40} height={40} className="h-full w-full object-cover" />
+                              ) : (
+                                <User className="h-5 w-5 text-muted-foreground" />
+                              )}
                             </div>
                             <div className="flex-1">
                               <div className="flex items-center gap-2">

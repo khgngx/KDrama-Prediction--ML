@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Footer } from "@/components/footer"
 import { Star, Heart, Trash2, Play, X, MessageCircle } from "lucide-react"
-import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { useAuth } from "@/contexts/auth-context"
 
@@ -222,6 +222,9 @@ export default function FavoritesPage() {
       {/* Drama Detail Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] bg-card border-border p-0 overflow-hidden">
+          <DialogTitle className="sr-only">
+            {selectedDrama?.title || "Drama Details"}
+          </DialogTitle>
           {selectedDrama && (
             <ScrollArea className="max-h-[90vh]">
               {/* Banner Image */}

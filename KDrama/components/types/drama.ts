@@ -1,3 +1,18 @@
+export interface CastMember {
+  name: string
+  role: string
+  image: string
+}
+
+export interface DramaReview {
+  id: number
+  username: string
+  avatar: string | null
+  comment: string
+  date: string
+  rating?: number
+}
+
 export interface Drama {
   id: number
   title: string
@@ -8,8 +23,8 @@ export interface Drama {
   imageUrl: string
   description: string
   director: string
-  cast: any[]
+  cast: CastMember[]
   trailerUrl: string
-  reviews: any[]
+  reviews: DramaReview[]
   likes: number
 }
