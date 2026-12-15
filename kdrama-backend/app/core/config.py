@@ -5,9 +5,17 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import quote_plus
+
+try:
+    from dotenv import load_dotenv
+except ImportError:  # pragma: no cover - optional in minimal test environments
+    load_dotenv = None
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
+if load_dotenv is not None:
+    load_dotenv(BACKEND_DIR / ".env")
 
 
 def _env(name: str, default: str) -> str:
@@ -53,8 +61,10 @@ class Settings:
 
     @property
     def sqlalchemy_database_url(self) -> str:
+        encoded_user = quote_plus(self.db_user)
+        encoded_password = quote_plus(self.db_password)
         return (
-            f"postgresql+psycopg2://{self.db_user}:{self.db_password}"
+            f"postgresql+psycopg2://{encoded_user}:{encoded_password}"
             f"@{self.db_host}:{self.db_port}/{self.db_name}"
         )
 

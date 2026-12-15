@@ -25,10 +25,11 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    allow_wildcard_origin = "*" in settings.cors_origins
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_credentials=True,
+        allow_credentials=not allow_wildcard_origin,
         allow_methods=["*"],
         allow_headers=["*"],
     )
