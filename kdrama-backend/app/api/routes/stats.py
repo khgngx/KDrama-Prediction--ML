@@ -23,6 +23,15 @@ async def get_stats_api(
     ).build()
 
     if data is None:
-        return {"error": "Could not fetch stats", "stats": []}
+        return {
+            "error": "Could not fetch stats",
+            "stats": [],
+            "ratingByGenre": [],
+            "ratingTrends": [],
+            "platformDistribution": [],
+            "ratingDistribution": [],
+            "predictionFactors": [],
+            "monthlyReleases": [],
+        }
 
     return data

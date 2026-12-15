@@ -74,7 +74,8 @@ class DashboardStatsService:
 
     def _build_summary(self, frame: pd.DataFrame) -> list[dict[str, str]]:
         total_dramas = len(frame)
-        avg_rating = round(float(frame["rating"].mean()), 1)
+        mean_rating = frame["rating"].dropna().mean()
+        avg_rating = 0.0 if pd.isna(mean_rating) else round(float(mean_rating), 1)
         unique_genres = (
             frame["genres"]
             .fillna("")
@@ -116,7 +117,8 @@ class DashboardStatsService:
         genre_frame = genre_frame[genre_frame["genre"] != ""]
 
         rating_by_genre = (
-            genre_frame.groupby("genre")["rating"]
+            genre_frame.dropna(subset=["rating"])
+            .groupby("genre")["rating"]
             .mean()
             .sort_values(ascending=False)
             .head(6)
@@ -132,10 +134,13 @@ class DashboardStatsService:
         ]
 
     def _build_rating_trends(self, frame: pd.DataFrame) -> list[dict[str, Any]]:
+        valid_years = frame.dropna(subset=["start_year"])
+        if valid_years.empty:
+            return []
+
         yearly = (
-            frame.groupby("start_year")
-            .agg({"rating": "mean", "genres": "count"})
-            .rename(columns={"genres": "count"})
+            valid_years.groupby("start_year")
+            .agg(rating=("rating", "mean"), count=("start_year", "size"))
             .sort_index()
             .tail(10)
         )
@@ -143,7 +148,7 @@ class DashboardStatsService:
         return [
             {
                 "year": str(int(year)),
-                "avgRating": round(float(row["rating"]), 1),
+                "avgRating": 0.0 if pd.isna(row["rating"]) else round(float(row["rating"]), 1),
                 "releases": int(row["count"]),
             }
             for year, row in yearly.iterrows()
@@ -167,7 +172,12 @@ class DashboardStatsService:
     def _build_rating_distribution(frame: pd.DataFrame) -> list[dict[str, Any]]:
         bins = [0, 7, 8, 9, 10]
         labels = ["< 7.0", "7.0-8.0", "8.0-9.0", "9.0-10"]
-        rating_ranges = pd.cut(frame["rating"], bins=bins, labels=labels)
+        rating_ranges = pd.cut(
+            frame["rating"].dropna(),
+            bins=bins,
+            labels=labels,
+            include_lowest=True,
+        )
         distribution = rating_ranges.value_counts().sort_index()
 
         return [
@@ -251,5 +261,8 @@ class DashboardStatsService:
         }
         return name_map.get(
             feature,
-            feature.replace("genre_", "").replace("tag_", "").title(),
+            feature.replace("genre_", "")
+            .replace("tag_", "")
+            .replace("txt_", "")
+            .title(),
         )
