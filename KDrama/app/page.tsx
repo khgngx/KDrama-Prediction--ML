@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Footer } from "@/components/footer"
+import { API_BASE_URL } from "@/lib/api"
 import { Layers, Star, TrendingUp, HelpCircle } from "lucide-react"
 
 const genres = [
@@ -28,35 +29,43 @@ interface PredictionResult {
   }[];
 }
 
-export default function PredictPage() {
+interface Suggestions {
+  actors: string[];
+  directors: string[];
+  screenwriters: string[];
+}
 
-// Recommend actors, diretors, screenwriters for user when inputing to predict
-  const [suggestions, setSuggestions] = useState({
+export default function PredictPage() {
+  // Recommend actors, directors, screenwriters for user when inputting to predict
+  const [suggestions, setSuggestions] = useState<Suggestions>({
     actors: [],
     directors: [],
     screenwriters: []
   });
 
   // Gọi API lấy dữ liệu khi trang vừa load
-    useEffect(() => {
-      const fetchMetadata = async () => {
-        try {
-          const response = await fetch("http://localhost:8000/metadata");
-          const data = await response.json();
-          
-          // Gán dữ liệu từ API vào state suggestions
-          setSuggestions({
-            actors: data.actors || [],
-            directors: data.directors || [],
-            screenwriters: data.screenwriters || []
-          });
-        } catch (error) {
-          console.error("Error to get data from metadata:", error);
+  useEffect(() => {
+    const fetchMetadata = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/metadata`);
+        if (!response.ok) {
+          throw new Error(`Metadata request failed with status ${response.status}`);
         }
-      };
+        const data = await response.json();
 
-      fetchMetadata();
-    }, []);
+        // Gán dữ liệu từ API vào state suggestions
+        setSuggestions({
+          actors: Array.isArray(data.actors) ? data.actors : [],
+          directors: Array.isArray(data.directors) ? data.directors : [],
+          screenwriters: Array.isArray(data.screenwriters) ? data.screenwriters : []
+        });
+      } catch (error) {
+        console.error("Error fetching metadata:", error);
+      }
+    };
+
+    fetchMetadata();
+  }, []);
   
       
   const [formData, setFormData] = useState({
@@ -94,95 +103,108 @@ export default function PredictPage() {
 
   const [prediction, setPrediction] = useState<PredictionResult | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  //  setIsLoading(true)
-  //   // Simulate AI prediction
-  //   await new Promise(resolve => setTimeout(resolve, 1500))
-    
-  //   const rating = 7.5 + Math.random() * 2
-  //   const trendRandom = Math.random()
-  //   const trend: "HIGH" | "MEDIUM" | "LOW" = trendRandom > 0.6 ? "HIGH" : trendRandom > 0.3 ? "MEDIUM" : "LOW"
-    
-  //   setPrediction({
-  //     rating: Math.round(rating * 10) / 10,
-  //     trend,
-  //     factors: [
-  //       { name: "Actor Popularity", impact: 85 + Math.floor(Math.random() * 10) },
-  //       { name: `Genre (${formData.genre || "Romance"})`, impact: 70 + Math.floor(Math.random() * 15) },
-  //       { name: `Platform (${formData.platform || "Netflix"})`, impact: 65 + Math.floor(Math.random() * 15) },
-  //       { name: "Director Reputation", impact: 55 + Math.floor(Math.random() * 20) },
-  //       { name: "Episode Count", impact: 45 + Math.floor(Math.random() * 20) },
-  //     ]
-  //   })
-  //   setIsLoading(false)
-  // }
-  // const handlePredict = async () => {
-  //
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
   const handlePredict = async () => {
-    if (!formData.dramaName || !formData.content) {
-      alert("Vui lòng nhập tên phim và nội dung tóm tắt!");
-      return;
+    const trimmedTitle = formData.dramaName.trim()
+    const trimmedContent = formData.content.trim()
+    if (!trimmedTitle || !trimmedContent) {
+      setErrorMessage("Please enter both a drama name and synopsis before predicting.")
+      return
     }
 
-    setIsLoading(true);
+    const parsedEpisodes = Number.parseInt(formData.episodes, 10)
+    const parsedDuration = Number.parseInt(formData.duration, 10)
+    const parsedYear = Number.parseInt(formData.year, 10)
+    const parsedMonth = Number.parseInt(formData.month, 10)
+
+    const episodes = Number.isFinite(parsedEpisodes) && parsedEpisodes >= 1 ? parsedEpisodes : 1
+    const durationMins = Number.isFinite(parsedDuration) && parsedDuration >= 1 ? parsedDuration : 60
+    const startYear =
+      Number.isFinite(parsedYear) && parsedYear >= 1900
+        ? parsedYear
+        : new Date().getFullYear()
+    const startMonth =
+      Number.isFinite(parsedMonth) && parsedMonth >= 1 && parsedMonth <= 12
+        ? parsedMonth
+        : 1
+
+    setErrorMessage(null)
+    setIsLoading(true)
     try {
       // Tách tên diễn viên từ chuỗi nhập vào
-      const actorList = formData.actors.split(",").map(a => a.trim()).filter(a => a !== ""); // Sau đó gửi actorList[0] || "Unknown"
-      
-      const response = await fetch("http://localhost:8000/predict", {
+      const actorList = formData.actors
+        .split(",")
+        .map((a) => a.trim())
+        .filter((a) => a !== "")
+
+      const response = await fetch(`${API_BASE_URL}/predict`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          title: formData.dramaName,
+          title: trimmedTitle,
           main_lead1: actorList[0] || "Unknown",
           main_lead2: actorList[1] || "Unknown",
-          directors: formData.directors,
-          screenwriters: formData.screenwriters || "Unknown",
+          directors: formData.directors.trim() || "Unknown",
+          screenwriters: formData.screenwriters.trim() || "Unknown",
           genres: formData.genre.join(", "),
-          tags: formData.tags,
-          content: formData.content,
-          episodes: parseInt(formData.episodes),
-          duration_mins: parseInt(formData.duration),
-          start_year: parseInt(formData.year),
-          start_month: parseInt(formData.month),
-          age_rating: formData.ageRating
+          tags: formData.tags.trim(),
+          content: trimmedContent,
+          episodes,
+          duration_mins: durationMins,
+          start_year: startYear,
+          start_month: startMonth,
+          age_rating: formData.ageRating || "Unknown",
         }),
-      });
+      })
 
-      if (!response.ok) throw new Error("Không thể kết nối đến Server AI");
+      if (!response.ok) {
+        throw new Error(`Prediction request failed with status ${response.status}`)
+      }
 
-      const result = await response.json();
+      const result = await response.json()
+      const predictedRating = Number(result.predicted_rating) || 0
+      const predictedWatchers = Number(result.predicted_watchers) || 0
+      const popularityRank = Number(result.popularity_rank) || 1
+      const popularityLevel = String(result.popularity_level || "Unknown")
+      const popularityScore = Math.min(Math.max(100 - Math.round(popularityRank / 50), 5), 100)
+      const popularityImpact = popularityLevel.includes("HOT")
+        ? 95
+        : popularityLevel.includes("Medium")
+          ? 60
+          : 30
 
       // Cập nhật kết quả từ AI thật vào giao diện
       setPrediction({
-        rating: result.predicted_rating,
-        trend: result.popularity_rank <= 500 ? "HIGH" : (result.popularity_rank <= 1500 ? "MEDIUM" : "LOW"),
+        rating: predictedRating,
+        trend: popularityRank <= 500 ? "HIGH" : popularityRank <= 1500 ? "MEDIUM" : "LOW",
         factors: [
-          { 
-            name: "Predict expected viewership", 
-            value: result.predicted_watchers.toLocaleString() + " viewers",
-            rawImpact: Math.min(Math.round((result.predicted_watchers / 50000) * 100), 100) 
+          {
+            name: "Predict expected viewership",
+            value: predictedWatchers.toLocaleString() + " viewers",
+            rawImpact: Math.min(Math.max(Math.round((predictedWatchers / 50000) * 100), 0), 100),
           },
-          { 
-            name: "Predict popularity", 
-            value: result.popularity_level, 
-            rawImpact: result.popularity_level.includes("HOT") ? 95 : 60
+          {
+            name: "Predict popularity",
+            value: popularityLevel,
+            rawImpact: popularityImpact,
           },
-          { 
-            name: "Popularity score", 
-            value: Math.max(100 - Math.round(result.popularity_rank / 50), 5), // Giữ giá trị % như cũ
-            rawImpact: Math.max(100 - Math.round(result.popularity_rank / 50), 5) 
-          }
-        ]
-      });
+          {
+            name: "Popularity score",
+            value: popularityScore,
+            rawImpact: popularityScore,
+          },
+        ],
+      })
     } catch (error) {
-        console.error("Error:", error);
-        alert("Error connecting to Backend!");
-      } finally {
-        setIsLoading(false);
-      }
-    };
+      console.error("Error:", error)
+      setErrorMessage("Could not connect to the prediction API. Please check that the backend is running.")
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   const getTrendColor = (trend: string) => {
     switch (trend) {
@@ -351,9 +373,12 @@ export default function PredictPage() {
                     min="1" // Không cho phép nhập số nhỏ hơn 1
                     value={formData.episodes}
                     onChange={(e) => {
-                      // Đảm bảo giá trị không âm nếu người dùng nhập tay
-                      const val = parseInt(e.target.value);
-                      setFormData({ ...formData, episodes: val < 1 ? "1" : e.target.value });
+                      const raw = e.target.value
+                      const val = Number.parseInt(raw, 10)
+                      setFormData({
+                        ...formData,
+                        episodes: !Number.isNaN(val) && val < 1 ? "1" : raw,
+                      })
                     }}
                     className="bg-input"
                   />
@@ -437,6 +462,12 @@ export default function PredictPage() {
                   onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                 />
               </div>
+              {errorMessage && (
+                <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                  {errorMessage}
+                </div>
+              )}
+
               {/* Predict Button */}
               <Button 
                 onClick={handlePredict} 
@@ -496,7 +527,7 @@ export default function PredictPage() {
                           prediction.rating >= 8.5 ? "bg-green-500" : 
                           prediction.rating >= 7.5 ? "bg-yellow-500" : "bg-red-500"
                         }`}
-                        style={{ width: `${prediction.rating * 10}%` }}
+                        style={{ width: `${Math.min(Math.max(prediction.rating * 10, 0), 100)}%` }}
                       />
                     </div>
                   </div>
